@@ -15,6 +15,7 @@ Jawaban lengkap **Knowledge Test Robotics Software Engineer Widya Robotics**.
 | `PartB/catkin_ws/src/pcd_processor/` | B2–B4 | Package ROS Noetic: viewer `.pcd` di RViz, rotasi sumbu Y runtime, service penyimpanan + unit test gtest |
 | `PartB/hasil_rotasi/cat_rotated_90deg.pcd` | B4 | **Deliverable**: file `.pcd` hasil rotasi 90° sumbu Y, keluaran asli dari service |
 | `PartB/README.md` | — | Dokumentasi build, eksekusi, dan pengujian rinci |
+| `docs/` | — | Screenshot bukti pengerjaan setiap soal (dirujuk pada bagian ✅ di bawah) |
 
 ---
 
@@ -77,6 +78,17 @@ $ make test
 Semua unit test LULUS.
 ```
 
+**Screenshot** — program dijalankan untuk n = 20, 50, 75, dan 93 (batas
+maksimum `uint64_t`), termasuk bukti validasi masukan menolak n = 0 dan
+n = 94:
+
+![Eksekusi program fibonacci-prima](docs/no1_fibonacci_run.jpeg)
+
+**Screenshot** — build dengan `make` dan seluruh unit test lulus via
+`make test`:
+
+![Unit test fibonacci-prima lulus](docs/no1_fibonacci_unit_test.jpeg)
+
 ---
 
 ## Part B2 — Membuka File `.pcd` dan Menampilkannya di RViz (ROS Noetic)
@@ -107,6 +119,18 @@ Publishers:
  * /pcd_processor
 ```
 
+**Screenshot** — keempat file `.pcd` berhasil dimuat dan ditampilkan di
+RViz (warna AxisColor berdasarkan sumbu Z; terminal di sisi kanan
+menunjukkan `roslaunch` beserta log node yang sedang berjalan):
+
+| `cat.pcd` | `horse.pcd` |
+|---|---|
+| ![cat.pcd di RViz](docs/no2_rviz_cat.png) | ![horse.pcd di RViz](docs/no2_rviz_horse.png) |
+
+| `lioness.pcd` | `wolf.pcd` |
+|---|---|
+| ![lioness.pcd di RViz](docs/no2_rviz_lioness.png) | ![wolf.pcd di RViz](docs/no2_rviz_wolf.png) |
+
 ---
 
 ## Part B3 — Rotasi Sumbu Y, Sudut Dapat Diubah Tanpa Restart
@@ -132,6 +156,16 @@ sehingga sudut bersifat absolut (tidak akumulatif) dan bebas degradasi numerik.
 [ INFO] Sudut rotasi sumbu Y diubah menjadi 0.00 derajat     <- saat start
 [ INFO] Sudut rotasi sumbu Y diubah menjadi 90.00 derajat    <- via dynparam, tanpa restart
 ```
+
+**Screenshot** — tiga sudut berbeda diatur lewat slider `angle_y_deg` di
+**rqt_reconfigure** (jendela kanan bawah) pada **satu sesi node yang sama,
+tanpa restart**. Point cloud di RViz langsung ikut berputar, dan setiap
+perubahan tercatat di log terminal (`Sudut rotasi sumbu Y diubah
+menjadi ...`):
+
+| Sudut 1 | Sudut 2 | Sudut 3 |
+|---|---|---|
+| ![Rotasi sudut pertama](docs/no3_rotasi_sudut_1.png) | ![Rotasi sudut kedua](docs/no3_rotasi_sudut_2.png) | ![Rotasi sudut ketiga](docs/no3_rotasi_sudut_3.png) |
 
 ---
 
@@ -169,6 +203,12 @@ Rotasi 90° pada sumbu Y (aturan tangan kanan) harus memetakan
 
 Hasil sesuai teori ✔ — file lengkapnya ada di
 [`PartB/hasil_rotasi/cat_rotated_90deg.pcd`](PartB/hasil_rotasi/cat_rotated_90deg.pcd) (3400 titik).
+
+**Screenshot** — service `save_pcd` dipanggil dari terminal terpisah saat
+cloud sedang dalam keadaan terotasi; respons `success: True` dengan pesan
+berisi sudut aktif dan jumlah titik, file `cat_rotated.pcd` tersimpan:
+
+![Pemanggilan service save_pcd](docs/no4_service_save_pcd.png)
 
 ---
 
