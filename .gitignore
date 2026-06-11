@@ -1,0 +1,16 @@
+# Artefak build catkin
+PartB/catkin_ws/build/
+PartB/catkin_ws/devel/
+PartB/catkin_ws/install/
+PartB/catkin_ws/.catkin_workspace
+PartB/catkin_ws/src/CMakeLists.txt
+
+# Binary hasil kompilasi B1
+PartB/no1_fibonacci_prima/fibonacci_prima
+PartB/no1_fibonacci_prima/test_runner
+
+# Artefak LaTeX
+*.aux
+*.log
+*.out
+*.synctex.gz

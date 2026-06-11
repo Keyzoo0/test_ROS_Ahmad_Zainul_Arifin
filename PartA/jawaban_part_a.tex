@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[T1]{fontenc}
+
+\title{Jawaban Part A: Theory\\
+\large Knowledge Test Robotics Software Engineer --- Widya Robotics}
+\author{Ahmad Zainul Arifin}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Soal 1 --- Rigid Body Transformation}
+
+\subsection*{Pengertian}
+\emph{Rigid body transformation} adalah transformasi pada benda tegar
+(\emph{rigid body}) yang memindahkan dan/atau memutar benda di dalam ruang
+\textbf{tanpa mengubah bentuk maupun ukurannya}. Artinya, jarak antara
+sembarang dua titik pada benda serta orientasi relatif antar titik
+(\emph{handedness}) selalu dipertahankan. Transformasi ini tersusun atas dua
+komponen, yaitu \textbf{rotasi} $R \in SO(3)$ (matriks ortogonal,
+$R^{T}R = I$, $\det R = +1$) dan \textbf{translasi}
+$t \in \mathbb{R}^{3}$. Dalam bentuk koordinat homogen, keduanya digabungkan
+menjadi satu matriks transformasi $T \in SE(3)$:
+\begin{equation*}
+T =
+\begin{bmatrix}
+R_{3\times3} & t_{3\times1}\\[2pt]
+0_{1\times3} & 1
+\end{bmatrix},
+\qquad
+p' = T\,p,
+\end{equation*}
+sehingga sebuah titik $p = (x, y, z, 1)^{T}$ dipetakan ke posisi baru $p'$
+dengan satu perkalian matriks.
+
+\subsection*{Matriks rotasi sumbu $z$ sebesar $30^{\circ}$}
+Bentuk umum rotasi terhadap sumbu $z$ dengan sudut $\theta$:
+\begin{equation*}
+R_{z}(\theta)=
+\begin{bmatrix}
+\cos\theta & -\sin\theta & 0\\
+\sin\theta & \cos\theta & 0\\
+0 & 0 & 1
+\end{bmatrix}.
+\end{equation*}
+Untuk $\theta = 30^{\circ}$, dengan $\cos 30^{\circ} = \tfrac{\sqrt{3}}{2}$
+dan $\sin 30^{\circ} = \tfrac{1}{2}$:
+\begin{equation*}
+R_{z}(30^{\circ})=
+\begin{bmatrix}
+\tfrac{\sqrt{3}}{2} & -\tfrac{1}{2} & 0\\[4pt]
+\tfrac{1}{2} & \tfrac{\sqrt{3}}{2} & 0\\[4pt]
+0 & 0 & 1
+\end{bmatrix}
+\approx
+\begin{bmatrix}
+0{,}866 & -0{,}5 & 0\\
+0{,}5 & 0{,}866 & 0\\
+0 & 0 & 1
+\end{bmatrix}.
+\end{equation*}
+
+\subsection*{Pengalaman dan strategi transformasi multi-link/joint di ROS}
+Ya, saya pernah bekerja dengan sistem robot ber-\emph{link} dan
+\emph{joint} banyak pada ROS. Strategi yang saya gunakan untuk mengelola
+transformasinya:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Mendeskripsikan robot dalam URDF/Xacro.} Seluruh
+        \emph{link}, \emph{joint}, beserta \emph{frame}-nya didefinisikan
+        sekali di satu sumber kebenaran (\emph{single source of truth}),
+        bukan dihitung manual di tiap node.
+  \item \textbf{Memanfaatkan TF2 sebagai pengelola pohon transformasi.}
+        \texttt{robot\_state\_publisher} membaca URDF dan
+        \texttt{/joint\_states} lalu mem-\emph{broadcast} seluruh
+        transformasi antar frame secara otomatis. Saat butuh relasi antar
+        dua frame mana pun (mis.\ \texttt{base\_link} $\rightarrow$
+        \texttt{gripper}), saya cukup melakukan \emph{lookup} dengan
+        \texttt{tf2\_ros::Buffer::lookupTransform()} --- TF2 yang merangkai
+        (\emph{chaining}) perkalian matriks antar frame, lengkap dengan
+        interpolasi waktu.
+  \item \textbf{Konsisten pada konvensi frame} mengikuti REP-103 (satuan SI,
+        sumbu $x$ depan, $y$ kiri, $z$ atas, aturan tangan kanan) dan
+        REP-105 (\texttt{map} $\rightarrow$ \texttt{odom} $\rightarrow$
+        \texttt{base\_link}) agar integrasi antar paket tidak rancu.
+  \item \textbf{Verifikasi dan debugging} dengan
+        \texttt{view\_frames}, \texttt{tf\_echo}, dan visualisasi TF di
+        RViz untuk memastikan pohon transformasi tersambung benar dan tidak
+        ada frame yang putus atau berstempel waktu salah.
+  \item Untuk kinematika maju/balik yang kompleks, saya menggunakan pustaka
+        yang sudah teruji seperti \textbf{KDL} atau \textbf{MoveIt} alih-alih
+        menurunkan persamaan secara manual, sehingga mengurangi peluang
+        kesalahan.
+\end{enumerate}
+
+\section*{Soal 2 --- Sudut antara Dua Vektor 3D}
+
+Diberikan $\mathbf{a} = (a_{1}, a_{2}, a_{3})$ dan
+$\mathbf{b} = (b_{1}, b_{2}, b_{3})$. Sudut $\theta$ di antara keduanya
+dihitung dari definisi \emph{dot product}:
+\begin{equation*}
+\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta .
+\end{equation*}
+
+\textbf{Langkah perhitungan:}
+\begin{enumerate}[leftmargin=*]
+  \item Hitung \emph{dot product}:
+        $\mathbf{a}\cdot\mathbf{b} = a_{1}b_{1} + a_{2}b_{2} + a_{3}b_{3}$.
+  \item Hitung panjang (norma) masing-masing vektor:
+        $\|\mathbf{a}\| = \sqrt{a_{1}^{2}+a_{2}^{2}+a_{3}^{2}}$ dan
+        $\|\mathbf{b}\| = \sqrt{b_{1}^{2}+b_{2}^{2}+b_{3}^{2}}$.
+  \item Sudutnya:
+        \begin{equation*}
+        \theta = \arccos\!\left(
+        \frac{a_{1}b_{1} + a_{2}b_{2} + a_{3}b_{3}}
+             {\sqrt{a_{1}^{2}+a_{2}^{2}+a_{3}^{2}}\;
+              \sqrt{b_{1}^{2}+b_{2}^{2}+b_{3}^{2}}}
+        \right),
+        \qquad 0 \le \theta \le \pi .
+        \end{equation*}
+\end{enumerate}
+
+Kedua vektor harus bukan vektor nol. Pada implementasi numerik, argumen
+$\arccos$ sebaiknya di-\emph{clamp} ke rentang $[-1, 1]$ karena galat
+pembulatan \emph{floating point} dapat membuatnya sedikit keluar rentang.
+Alternatif yang lebih stabil secara numerik (terutama untuk sudut yang
+sangat kecil atau mendekati $180^{\circ}$) adalah memakai \emph{cross
+product} bersama \emph{dot product}:
+\begin{equation*}
+\theta = \operatorname{atan2}\!\bigl(\|\mathbf{a}\times\mathbf{b}\|,\;
+\mathbf{a}\cdot\mathbf{b}\bigr).
+\end{equation*}
+
+\end{document}

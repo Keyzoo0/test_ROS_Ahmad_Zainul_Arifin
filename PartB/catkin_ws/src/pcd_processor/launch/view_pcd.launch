@@ -1,0 +1,17 @@
+<launch>
+  <!-- Path file .pcd yang akan dimuat. Empat contoh tersedia di
+       folder data/: cat.pcd, horse.pcd, lioness.pcd, wolf.pcd -->
+  <arg name="pcd_file" default="$(find pcd_processor)/data/cat.pcd"/>
+  <arg name="rviz" default="true"/>
+
+  <node pkg="pcd_processor" type="pcd_processor_node" name="pcd_processor"
+        output="screen">
+    <param name="pcd_file" value="$(arg pcd_file)"/>
+    <param name="frame_id" value="map"/>
+    <param name="publish_rate" value="2.0"/>
+  </node>
+
+  <node pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find pcd_processor)/rviz/pcd_view.rviz"
+        if="$(arg rviz)"/>
+</launch>

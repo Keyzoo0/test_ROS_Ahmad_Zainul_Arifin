@@ -1,0 +1,6 @@
+# Path file keluaran. Jika kosong, node memakai
+# "<folder file masukan>/<nama>_rotated.pcd".
+string file_path
+---
+bool success
+string message
