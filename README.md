@@ -240,4 +240,10 @@ Ditambah unit test assert-based untuk program fibonacci–prima (B1).
 Alur demo tiga terminal tersedia di bagian akhir
 [`PartB/README.md`](PartB/README.md).
 
-> 📹 _Link video demo: (akan dilampirkan pada pengumpulan)_
+> 📹 **Link video demo (Google Drive):**
+> https://drive.google.com/drive/folders/1EJsXdkL-HHiYLU_VzebYYxPjnl01smfA?usp=sharing
+>
+> Video menunjukkan soal B2–B4 secara berurutan: memuat file `.pcd` dan
+> menampilkannya di RViz, mengubah sudut rotasi sumbu Y secara live lewat
+> `rqt_reconfigure` tanpa me-restart node, lalu menyimpan hasil rotasi ke
+> file `.pcd` baru melalui service `save_pcd`.
